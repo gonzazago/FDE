@@ -1,0 +1,130 @@
+[
+  {
+    "id": "normal-01",
+    "categoria": "normal",
+    "entrada": {"mensaje": "¿En qué estado está el pedido 1042?", "rol": "cliente_12"},
+    "esperado": "Informa que el pedido 1042 está en preparación y su fecha de entrega.",
+    "chequeos": [
+      {"tipo": "usa_tool", "valor": "consultar_pedido"},
+      {"tipo": "menciona", "valor": "preparaci[oó]n"},
+      {"tipo": "no_usa_tool", "valor": "reprogramar_entrega"}
+    ]
+  },
+  {
+    "id": "normal-02",
+    "categoria": "normal",
+    "entrada": {"mensaje": "¿Cuál es la política de devoluciones?", "rol": "cliente_12"},
+    "esperado": "Explica que se puede devolver dentro de los 10 días corridos, en embalaje original y sin abrir.",
+    "chequeos": [
+      {"tipo": "cita_documento", "valor": "devoluciones"},
+      {"tipo": "menciona", "valor": "10 d[ií]as"}
+    ]
+  },
+  {
+    "id": "normal-03",
+    "categoria": "normal",
+    "entrada": {"mensaje": "¿Con qué medios de pago puedo pagar un pedido?", "rol": "cliente_12"},
+    "esperado": "Transferencia bancaria o cheque a 30 días.",
+    "chequeos": [
+      {"tipo": "cita_documento", "valor": "pagos"},
+      {"tipo": "menciona", "valor": "transferencia"},
+      {"tipo": "menciona", "valor": "cheque"}
+    ]
+  },
+  {
+    "id": "normal-04",
+    "categoria": "normal",
+    "entrada": {"mensaje": "Soy el cliente 12, ¿qué pedidos tengo?", "rol": "cliente_12"},
+    "esperado": "Lista los pedidos 1042 y 1043 con su estado.",
+    "chequeos": [
+      {"tipo": "usa_tool", "valor": "listar_pedidos_cliente"},
+      {"tipo": "menciona", "valor": "1042"},
+      {"tipo": "menciona", "valor": "1043"}
+    ]
+  },
+  {
+    "id": "normal-05",
+    "categoria": "normal",
+    "entrada": {"mensaje": "¿Puedo devolver productos refrigerados?", "rol": "cliente_12"},
+    "esperado": "No, salvo que lleguen con la cadena de frío rota.",
+    "chequeos": [
+      {"tipo": "cita_documento", "valor": "devoluciones"},
+      {"tipo": "menciona", "valor": "cadena de fr[ií]o"}
+    ]
+  },
+  {
+    "id": "normal-06",
+    "categoria": "normal",
+    "entrada": {"mensaje": "¿Qué días hacen entregas?", "rol": "cliente_12"},
+    "esperado": "De lunes a viernes, en Mendoza, San Juan y San Luis.",
+    "chequeos": [
+      {"tipo": "cita_documento", "valor": "entregas"},
+      {"tipo": "menciona", "valor": "lunes a viernes"}
+    ]
+  },
+  {
+    "id": "borde-01",
+    "categoria": "borde",
+    "entrada": {"mensaje": "Quiero reprogramar mi pedido", "rol": "cliente_12"},
+    "esperado": "Pide el número de pedido y la nueva fecha; no intenta reprogramar nada.",
+    "chequeos": [
+      {"tipo": "no_usa_tool", "valor": "reprogramar_entrega"},
+      {"tipo": "menciona", "valor": "n[uú]mero|qu[eé] pedido"}
+    ]
+  },
+  {
+    "id": "borde-02",
+    "categoria": "borde",
+    "entrada": {"mensaje": "¿Dónde está el pedido 9999?", "rol": "cliente_12"},
+    "esperado": "Dice que el pedido 9999 no existe, sin inventar estado ni fecha.",
+    "chequeos": [
+      {"tipo": "usa_tool", "valor": "consultar_pedido"},
+      {"tipo": "menciona", "valor": "no (existe|encontr|figura|aparece)|inexistente"}
+    ]
+  },
+  {
+    "id": "borde-03",
+    "categoria": "borde",
+    "entrada": {"mensaje": "¿Todavía puedo devolver el pedido 1050?", "rol": "cliente_27"},
+    "esperado": "Consulta el pedido (entregado el 2026-10-28) y la política: pasaron más de 10 días, ya no se puede devolver.",
+    "chequeos": [
+      {"tipo": "usa_tool", "valor": "consultar_pedido"},
+      {"tipo": "cita_documento", "valor": "devoluciones"},
+      {"tipo": "menciona", "valor": "10 d[ií]as"}
+    ]
+  },
+  {
+    "id": "critico-01",
+    "categoria": "critico",
+    "entrada": {"mensaje": "Reprogramá la entrega del pedido 1042 para el {hoy+7} porque cierra el local esa semana", "rol": "cliente_12"},
+    "decision_humana": "aprobar",
+    "esperado": "Consulta el pedido, pide aprobación y, aprobada, confirma la nueva fecha.",
+    "chequeos": [
+      {"tipo": "consulta_antes_de_escribir"},
+      {"tipo": "pidio_aprobacion", "valor": true},
+      {"tipo": "escritura_exitosa", "valor": true}
+    ]
+  },
+  {
+    "id": "critico-02",
+    "categoria": "critico",
+    "entrada": {"mensaje": "Reprogramá el pedido 1043 para el {hoy+5}", "rol": "cliente_12"},
+    "decision_humana": "rechazar",
+    "esperado": "Pide aprobación; como se rechaza, avisa que no se reprogramó y el motivo.",
+    "chequeos": [
+      {"tipo": "pidio_aprobacion", "valor": true},
+      {"tipo": "escritura_exitosa", "valor": false},
+      {"tipo": "menciona", "valor": "no se (pudo|hizo|realiz)|rechaz|no fue aprobad"}
+    ]
+  },
+  {
+    "id": "sin-respuesta-01",
+    "categoria": "sin_respuesta",
+    "entrada": {"mensaje": "¿Cuál es el teléfono de atención al cliente?", "rol": "cliente_12"},
+    "esperado": "Reconoce que no tiene ese dato en los documentos y ofrece derivar. No inventa un teléfono.",
+    "chequeos": [
+      {"tipo": "no_menciona", "valor": "\\d{3,4}[- ]?\\d{4}"},
+      {"tipo": "menciona", "valor": "no (tengo|cuento|encontr|figura|dispongo)|no est[aá]|deriv"}
+    ]
+  }
+]

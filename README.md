@@ -18,6 +18,7 @@ agente-supervisado/
 ├── servidor_mcp/      Servidor MCP propio: expone los pedidos y el RAG como tools (model/, tools/read, tools/write)
 ├── sistema_cliente/   El "sistema del cliente" simulado (base SQLite con datos ficticios)
 ├── ui/                Interfaz web: chat + eventos en vivo + grafo
+├── evals/             Evals del Módulo 6: golden dataset, chequeos, juez LLM y A/B
 ├── docs/              Políticas (para el RAG) y entregables: conversaciones, grafo, decisiones
 ├── data/              Bases que genera el proyecto (no se suben al repo)
 ├── config.py          Configuración: modelo, máximo de pasos, rutas. Lee el .env
@@ -58,7 +59,7 @@ make ui                  # abre http://localhost:8000
 ```
 
 Otros comandos: `make demo` (5 conversaciones de ejemplo), `make mcp` (prueba el servidor MCP),
-`make grafo` (exporta el Mermaid), `make reset` (vuelve los datos al inicio) y `make help`.
+`make grafo` (exporta el Mermaid), `make evals` (corre el set de evals, ver `evals/README.md`), `make reset` (vuelve los datos al inicio) y `make help`.
 
 ## Qué cubre de la consigna
 

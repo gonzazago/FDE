@@ -6,11 +6,11 @@ PY := .venv/bin/python
 DEPS := .venv/.dependencias
 
 .DEFAULT_GOAL := help
-.PHONY: help setup ui demo mcp grafo seed reset clean
+.PHONY: help setup ui demo mcp grafo seed reset clean evals evals-rapido evals-vivo evals-roto
 
 help: ## Muestra esta ayuda
 	@echo "Comandos disponibles:"
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-6s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
 
 setup: ## Prepara todo: entorno, dependencias y base del cliente (una sola vez)
 	@bash setup.sh
@@ -42,6 +42,18 @@ seed: $(DEPS) ## Recrea la base del cliente con los datos originales
 reset: $(DEPS) ## Borra la memoria del agente y recrea la base
 	@rm -f data/checkpoints.db*
 	@$(PY) sistema_cliente/seed.py
+
+evals: $(DEPS) ## Corre el golden dataset con chequeos y juez LLM (evals/)
+	@$(PY) evals/run_evals.py
+
+evals-rapido: $(DEPS) ## Golden dataset solo con chequeos deterministas (sin juez)
+	@$(PY) evals/run_evals.py --sin-juez
+
+evals-vivo: $(DEPS) ## Corre los casos para hacer en vivo (evals/casos_en_vivo.json)
+	@$(PY) evals/run_evals.py --casos evals/casos_en_vivo.json --sin-juez
+
+evals-roto: $(DEPS) ## Corre el set con un prompt peor: tiene que fallar (regresión)
+	@$(PY) evals/run_evals.py --sin-juez --prompt evals/variantes/prompt_roto.md --guardar roto
 
 clean: ## Borra el entorno virtual y los archivos generados
 	@rm -rf .venv data/*.db*
